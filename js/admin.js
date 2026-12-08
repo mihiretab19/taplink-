@@ -44,6 +44,7 @@ async function initAdmin() {
 
   // Load telemetry data
   await loadAdminStats();
+  await loadExporterAdminData();
 }
 
 // ── Load Stats via secure RPC ─────────────────────────────
@@ -87,6 +88,83 @@ async function loadAdminStats() {
     `;
   }
 }
+
+async function loadExporterAdminData() {
+  const exporterBody = document.getElementById('exporterAdminTable');
+  const certificateBody = document.getElementById('certificateAdminTable');
+  try {
+    const { data, error } = await supabase.rpc('get_exporter_admin_data');
+    if (error) throw error;
+
+    const exporters = data?.exporters || [];
+    exporterBody.innerHTML = exporters.length
+      ? exporters.map(exporter => {
+          const suspended = Boolean(exporter.suspended_at);
+          const status = suspended ? 'Suspended' : exporter.is_published ? 'Published' : 'Draft';
+          return `
+            <tr>
+              <td style="font-weight:600">${escapeHtml(exporter.company_name)}</td>
+              <td>${escapeHtml([exporter.city, exporter.country].filter(Boolean).join(', ') || '—')}</td>
+              <td><code>/company/${escapeHtml(exporter.public_slug)}</code></td>
+              <td><span class="badge-card-status ${suspended ? 'badge-card-inactive' : 'badge-card-active'}">${status}</span></td>
+              <td><button type="button" class="btn ${suspended ? 'btn-primary' : 'btn-danger'} btn-sm suspend-exporter-btn" data-exporter-id="${exporter.id}" data-suspended="${suspended ? 'true' : 'false'}">${suspended ? 'Restore' : 'Suspend'}</button></td>
+            </tr>`;
+        }).join('')
+      : '<tr><td colspan="5" style="text-align:center">No exporter profiles found.</td></tr>';
+
+    const certificates = data?.certificates || [];
+    certificateBody.innerHTML = certificates.length
+      ? certificates.map(certificate => {
+          const status = certificate.verification_status;
+          return `
+            <tr>
+              <td>${escapeHtml(certificate.company_name)}</td>
+              <td>${escapeHtml(certificate.certification_name)}</td>
+              <td>${certificate.document_url ? `<a href="${escapeHtml(certificate.document_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View</a>` : '—'}</td>
+              <td><span class="badge-card-status ${status === 'verified' ? 'badge-card-active' : 'badge-card-inactive'}">${status}</span></td>
+              <td style="display:flex;gap:6px">
+                ${status !== 'verified' ? `<button type="button" class="btn btn-primary btn-sm verify-certificate-btn" data-certificate-id="${certificate.id}" data-status="verified">Verify</button>` : ''}
+                ${status !== 'rejected' ? `<button type="button" class="btn btn-danger btn-sm verify-certificate-btn" data-certificate-id="${certificate.id}" data-status="rejected">Reject</button>` : ''}
+              </td>
+            </tr>`;
+        }).join('')
+      : '<tr><td colspan="5" style="text-align:center">No certificates found.</td></tr>';
+  } catch (error) {
+    console.error('Failed to load exporter admin data:', error);
+    exporterBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--clr-danger)">Exporter data unavailable.</td></tr>';
+    certificateBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--clr-danger)">Certificate data unavailable.</td></tr>';
+  }
+}
+
+document.getElementById('exporterAdminTable')?.addEventListener('click', async event => {
+  const button = event.target.closest('.suspend-exporter-btn');
+  if (!button) return;
+  const currentlySuspended = button.dataset.suspended === 'true';
+  if (!confirm(currentlySuspended ? 'Restore this exporter account?' : 'Suspend this exporter account?')) return;
+  const { error } = await supabase.rpc('set_exporter_suspension', {
+    p_exporter_id: button.dataset.exporterId,
+    p_suspended: !currentlySuspended
+  });
+  if (error) showToast(error.message || 'Could not update exporter status', 'error');
+  else {
+    showToast(currentlySuspended ? 'Exporter restored' : 'Exporter suspended', 'success');
+    await loadExporterAdminData();
+  }
+});
+
+document.getElementById('certificateAdminTable')?.addEventListener('click', async event => {
+  const button = event.target.closest('.verify-certificate-btn');
+  if (!button) return;
+  const { error } = await supabase.rpc('verify_exporter_certificate', {
+    p_certificate_id: button.dataset.certificateId,
+    p_status: button.dataset.status
+  });
+  if (error) showToast(error.message || 'Could not update certificate', 'error');
+  else {
+    showToast(button.dataset.status === 'verified' ? 'Certificate verified' : 'Certificate rejected', 'success');
+    await loadExporterAdminData();
+  }
+});
 
 // ── Render Registry Table ─────────────────────────────────
 function renderUsersTable(list) {

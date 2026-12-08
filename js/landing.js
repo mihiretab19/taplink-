@@ -146,6 +146,19 @@ function animateCounters() {
 
 // ── Init ──────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+  const button = document.getElementById('hamburger');
+  const nav = document.getElementById('navLinks');
+  const mainNav = document.getElementById('mainNav');
+  button?.addEventListener('click', () => {
+    if (!nav) return;
+    const open = nav.classList.toggle('open');
+    button.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', String(open));
+  });
+  window.addEventListener('scroll', () => {
+    mainNav?.classList.toggle('scrolled', window.scrollY > 24);
+  }, { passive: true });
+
   initAuthNav();
   initParticleCanvas();
   initTemplateShowcase();
@@ -160,4 +173,3 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }, { passive: true });
 });
-

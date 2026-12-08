@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exporter Dashboard — Taplink</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <style>
+    .exporter-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-lg);
+    }
+    .exporter-full-width { grid-column: 1 / -1; }
+    .exporter-panel { background: #fff; border: 1px solid var(--clr-border); border-radius: 18px; padding: var(--sp-xl); }
+    .exporter-panel[hidden] { display: none; }
+    .exporter-panel-header { display:flex; justify-content:space-between; align-items:flex-start; gap:var(--sp-md); margin-bottom:var(--sp-lg); }
+    .exporter-panel-header h2 { font-family: Georgia, serif; font-size:25px; }
+    .exporter-status { display:inline-flex; align-items:center; border-radius:999px; padding:5px 10px; font-size:12px; font-weight:800; background:#eef1ff; color:var(--clr-primary); }
+    .exporter-status.draft { background:#f1eee4; color:var(--clr-text-2); }
+    @media (max-width: 700px) {
+      .exporter-form-grid { grid-template-columns:1fr; }
+      .exporter-full-width { grid-column:auto; }
+      .exporter-panel { padding:var(--sp-lg); }
+    }
+  </style>
+</head>
+<body>
+<div class="noise-overlay"></div>
+<div class="dashboard-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="8" fill="#172017"/><path d="M14 6v16M6 14h16" stroke="#f4f1e8" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      <span class="logo-text">Tap<span class="logo-accent">link</span></span>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-label">Coffee Exporter</span>
+      <a href="#overview" class="sidebar-link active" data-panel-link="overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Overview
+      </a>
+      <a href="#company" class="sidebar-link" data-panel-link="company">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h6M9 13h6M9 17h6"/></svg>
+        Company Profile
+      </a>
+      <a href="#products" class="sidebar-link" data-panel-link="products">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v13H4zM8 7V4h8v3M4 12h16"/></svg>
+        Coffee Products
+      </a>
+      <a href="#inquiries" class="sidebar-link" data-panel-link="inquiries">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+        Buyer Inquiries
+      </a>
+      <a href="#certifications" class="sidebar-link" data-panel-link="certifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>
+        Certifications
+      </a>
+      <a href="dashboard.html" class="sidebar-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+        Switch Profile Type
+      </a>
+      <a href="index.html" class="sidebar-link">Back to Home</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="exporterAvatar">E</div>
+        <div class="user-chip-info">
+          <div class="user-chip-name" id="exporterUserName">Exporter</div>
+          <div class="user-chip-email" id="exporterUserEmail"></div>
+        </div>
+        <button id="exporterSignOutBtn" title="Sign Out" style="background:none;border:none;cursor:pointer;color:var(--clr-text-3)">Exit</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+    <div class="dashboard-topbar">
+      <div class="flex-center gap-md">
+        <button class="btn btn-icon btn-outline" id="sidebarToggle" aria-label="Toggle sidebar">Menu</button>
+        <h1 class="topbar-title" id="exporterTopbarTitle">Exporter Overview</h1>
+      </div>
+      <a href="#" id="viewPublicProfileBtn" class="btn btn-outline btn-sm" hidden>View Public Profile</a>
+      <button type="button" class="btn btn-primary btn-sm" id="exporterQrBtn" hidden>QR & Link</button>
+    </div>
+
+    <div class="dashboard-content">
+      <section id="panel-overview" class="exporter-panel" data-panel="overview">
+        <div class="exporter-panel-header">
+          <div>
+            <p style="color:var(--clr-text-3);font-size:13px;margin-bottom:5px">Coffee Exporter Workspace</p>
+            <h2 id="overviewCompanyName">Set up your company profile</h2>
+          </div>
+          <span class="exporter-status draft" id="overviewStatus">Draft</span>
+        </div>
+        <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card"><div class="stat-card-value" id="exporterProductCount">0</div><div class="stat-card-label">Products</div></div>
+          <div class="stat-card"><div class="stat-card-value" id="exporterInquiryCount">0</div><div class="stat-card-label">Buyer Inquiries</div></div>
+          <div class="stat-card"><div class="stat-card-value" id="exporterVisitCount">0</div><div class="stat-card-label">Profile Views</div></div>
+        </div>
+      </section>
+
+      <section id="panel-company" class="exporter-panel" data-panel="company" hidden>
+        <div class="exporter-panel-header">
+          <div><p style="color:var(--clr-text-3);font-size:13px;margin-bottom:5px">Company details</p><h2>Company Profile</h2></div>
+          <span class="exporter-status draft" id="companyStatus">Draft</span>
+        </div>
+        <form id="exporterProfileForm">
+          <div class="exporter-form-grid">
+            <div class="input-group"><label class="input-label" for="companyName">Company Name *</label><input class="input-field" id="companyName" maxlength="120" required></div>
+            <div class="input-group"><label class="input-label" for="publicSlug">Public URL Slug *</label><input class="input-field" id="publicSlug" maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="ethiopian-coffee-exporter" required></div>
+            <div class="input-group exporter-full-width"><label class="input-label" for="companyDescription">Company Description</label><textarea class="input-field" id="companyDescription" rows="5" maxlength="2000"></textarea></div>
+            <div class="input-group">
+              <label class="input-label" for="companyLogo">Company Logo</label>
+              <input class="input-field" id="companyLogoFile" type="file" accept="image/jpeg,image/png,image/webp">
+              <input type="hidden" id="companyLogo">
+            </div>
+            <div class="input-group">
+              <label class="input-label" for="coverImage">Cover Image</label>
+              <input class="input-field" id="coverImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+              <input type="hidden" id="coverImage">
+            </div>
+            <div class="input-group"><label class="input-label" for="yearEstablished">Year Established</label><input class="input-field" id="yearEstablished" type="number" min="1800" max="2100"></div>
+            <div class="input-group"><label class="input-label" for="country">Country</label><input class="input-field" id="country" value="Ethiopia"></div>
+            <div class="input-group"><label class="input-label" for="region">Region</label><input class="input-field" id="region"></div>
+            <div class="input-group"><label class="input-label" for="city">City</label><input class="input-field" id="city"></div>
+            <div class="input-group exporter-full-width"><label class="input-label" for="officeAddress">Office Address</label><input class="input-field" id="officeAddress"></div>
+            <div class="input-group"><label class="input-label" for="companyEmail">Company Email</label><input class="input-field" id="companyEmail" type="email"></div>
+            <div class="input-group"><label class="input-label" for="phoneNumber">Phone Number</label><input class="input-field" id="phoneNumber" type="tel"></div>
+            <div class="input-group"><label class="input-label" for="whatsappNumber">WhatsApp Number</label><input class="input-field" id="whatsappNumber" type="tel"></div>
+            <div class="input-group"><label class="input-label" for="website">Website</label><input class="input-field" id="website" type="url"></div>
+            <div class="input-group"><label class="input-label" for="exportLicense">Export License Number</label><input class="input-field" id="exportLicense"></div>
+            <div class="input-group"><label class="input-label" for="annualCapacity">Annual Export Capacity</label><input class="input-field" id="annualCapacity" placeholder="e.g. 500 metric tons"></div>
+            <div class="input-group exporter-full-width">
+              <label style="display:flex;gap:8px;align-items:center">
+                <input type="checkbox" id="isPublished">
+                Publish company profile publicly
+              </label>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:var(--sp-xl)">
+            <button type="submit" class="btn btn-primary" id="saveExporterProfileBtn">Save Company Profile</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="panel-products" class="exporter-panel" data-panel="products" hidden>
+        <div class="exporter-panel-header">
+          <div><p style="color:var(--clr-text-3);font-size:13px;margin-bottom:5px">Catalog</p><h2>Coffee Products</h2></div>
+          <button type="button" class="btn btn-primary btn-sm" id="newProductBtn">Add Product</button>
+        </div>
+        <form id="coffeeProductForm" style="display:none;margin-bottom:var(--sp-xl)">
+          <input type="hidden" id="coffeeProductId">
+          <div class="exporter-form-grid">
+            <div class="input-group"><label class="input-label" for="productName">Product Name *</label><input class="input-field" id="productName" required maxlength="160"></div>
+            <div class="input-group"><label class="input-label" for="coffeeCategory">Coffee Category</label><input class="input-field" id="coffeeCategory" maxlength="80"></div>
+            <div class="input-group exporter-full-width"><label class="input-label" for="productDescription">Description</label><textarea class="input-field" id="productDescription" rows="4" maxlength="3000"></textarea></div>
+            <div class="input-group"><label class="input-label" for="productOriginCountry">Country</label><input class="input-field" id="productOriginCountry" maxlength="100"></div>
+            <div class="input-group"><label class="input-label" for="productRegion">Region</label><input class="input-field" id="productRegion" maxlength="100"></div>
+            <div class="input-group"><label class="input-label" for="productZone">Zone</label><input class="input-field" id="productZone" maxlength="100"></div>
+            <div class="input-group"><label class="input-label" for="productWoreda">Woreda</label><input class="input-field" id="productWoreda" maxlength="100"></div>
+            <div class="input-group"><label class="input-label" for="productVariety">Coffee Variety</label><input class="input-field" id="productVariety" maxlength="100"></div>
+            <div class="input-group"><label class="input-label" for="processingMethod">Processing Method</label><input class="input-field" id="processingMethod" maxlength="100" placeholder="Washed, Natural, Honey..."></div>
+            <div class="input-group"><label class="input-label" for="productGrade">Grade</label><input class="input-field" id="productGrade" maxlength="50"></div>
+            <div class="input-group"><label class="input-label" for="altitudeMasl">Altitude (MASL)</label><input class="input-field" id="altitudeMasl" type="number" min="0" max="10000"></div>
+            <div class="input-group"><label class="input-label" for="cuppingScore">Cupping Score</label><input class="input-field" id="cuppingScore" type="number" min="0" max="100" step="0.01"></div>
+            <div class="input-group"><label class="input-label" for="productPrice">Price</label><input class="input-field" id="productPrice" type="number" min="0" step="0.01"></div>
+            <div class="input-group"><label class="input-label" for="productCurrency">Currency</label><input class="input-field" id="productCurrency" maxlength="10" placeholder="USD"></div>
+            <div class="input-group"><label class="input-label" for="pricingUnit">Pricing Unit</label><input class="input-field" id="pricingUnit" maxlength="30" placeholder="KG or Metric Ton"></div>
+            <div class="input-group"><label class="input-label" for="minimumOrder">Minimum Order Quantity</label><input class="input-field" id="minimumOrder" type="number" min="0" step="0.01"></div>
+            <div class="input-group"><label class="input-label" for="availableQuantity">Available Quantity</label><input class="input-field" id="availableQuantity" type="number" min="0" step="0.01"></div>
+            <div class="input-group"><label class="input-label" for="availabilityStatus">Availability</label><select class="input-field" id="availabilityStatus"><option value="available">Available</option><option value="limited">Limited</option><option value="out_of_stock">Out of stock</option><option value="coming_soon">Coming soon</option></select></div>
+            <div class="input-group"><label class="input-label" for="harvestSeason">Harvest Season</label><input class="input-field" id="harvestSeason" maxlength="100"></div>
+            <div class="input-group exporter-full-width">
+              <label class="input-label" for="productImageFiles">Product Images</label>
+              <input class="input-field" id="productImageFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+              <textarea class="input-field" id="productImageUrls" rows="3" placeholder="Uploaded product image URLs appear here" readonly></textarea>
+            </div>
+            <div class="input-group exporter-full-width">
+              <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="publicPrice"> Publicly display price</label>
+            </div>
+            <div class="input-group exporter-full-width">
+              <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="publishedProduct"> Publish product</label>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:var(--sp-xl)">
+            <button type="submit" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+            <button type="button" class="btn btn-outline" id="cancelProductBtn">Cancel</button>
+          </div>
+        </form>
+        <div id="exporterProductList" style="margin-top:var(--sp-lg)"></div>
+      </section>
+
+      <section id="panel-inquiries" class="exporter-panel" data-panel="inquiries" hidden>
+        <div class="exporter-panel-header"><div><p style="color:var(--clr-text-3);font-size:13px;margin-bottom:5px">Leads</p><h2>Buyer Inquiries</h2></div></div>
+        <div id="exporterInquiryList" style="color:var(--clr-text-2)">No inquiries yet.</div>
+      </section>
+      <section id="panel-certifications" class="exporter-panel" data-panel="certifications" hidden>
+        <div class="exporter-panel-header">
+          <div><p style="color:var(--clr-text-3);font-size:13px;margin-bottom:5px">Documents</p><h2>Certifications</h2></div>
+        </div>
+        <form id="certificationForm" class="exporter-form-grid">
+          <div class="input-group"><label class="input-label" for="certificateName">Certification Name *</label><input class="input-field" id="certificateName" maxlength="160" required></div>
+          <div class="input-group"><label class="input-label" for="certificateOrganization">Issuing Organization</label><input class="input-field" id="certificateOrganization" maxlength="160"></div>
+          <div class="input-group"><label class="input-label" for="certificateNumber">Certificate Number</label><input class="input-field" id="certificateNumber" maxlength="100"></div>
+          <div class="input-group">
+            <label class="input-label" for="certificateDocumentFile">Certificate Document *</label>
+            <input class="input-field" id="certificateDocumentFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" required>
+            <input type="hidden" id="certificateDocumentUrl">
+          </div>
+          <div class="input-group"><label class="input-label" for="certificateIssueDate">Issue Date</label><input class="input-field" id="certificateIssueDate" type="date"></div>
+          <div class="input-group"><label class="input-label" for="certificateExpiryDate">Expiry Date</label><input class="input-field" id="certificateExpiryDate" type="date"></div>
+          <div class="input-group exporter-full-width">
+            <label class="input-label" for="certificateProduct">Related Product (optional)</label>
+            <select class="input-field" id="certificateProduct"><option value="">Company-wide certificate</option></select>
+          </div>
+          <div class="exporter-full-width">
+            <button type="submit" class="btn btn-primary" id="saveCertificateBtn">Submit for Verification</button>
+          </div>
+        </form>
+        <div id="certificationList" style="margin-top:var(--sp-xl)"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="exporterQrModal" style="display:none">
+  <div class="modal" style="max-width:380px;text-align:center">
+    <h3 style="margin-bottom:8px">Company QR Code</h3>
+    <p id="exporterQrUrl" style="word-break:break-all;color:var(--clr-text-3);font-size:12px;margin-bottom:16px"></p>
+    <div id="exporterQrContainer" style="display:flex;justify-content:center;background:#fff;padding:16px;border-radius:12px;margin-bottom:16px"></div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn btn-primary flex-1" id="copyExporterUrlBtn">Copy Link</button>
+      <button type="button" class="btn btn-outline" id="closeExporterQrBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script type="module" src="js/exporter-dashboard.js?v=1"></script>
+</body>
+</html>

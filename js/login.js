@@ -1,5 +1,6 @@
 import { supabase } from './supabase-client.js';
-import { showToast } from './main.js';
+import { showToast, setProfileType, getProfileType } from './main.js';
+import { AUTH_REDIRECT_BASE_URL } from './config.js';
 
 let isSignUp = false;
 
@@ -22,10 +23,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const title = document.getElementById('authTitle');
   const sub = document.getElementById('authSub');
   const submitBtn = document.getElementById('authSubmitBtn');
+  const profileTypeGroup = document.getElementById('profileTypeGroup');
   // Check if already logged in and user still exists
   supabase.auth.getUser().then(async ({ data: { user }, error }) => {
     if (user) {
-      window.location.href = 'dashboard.html';
+      const profileType = await getProfileType();
+      window.location.href = profileType === 'exporter'
+        ? 'exporter-dashboard.html'
+        : 'dashboard.html';
     } else {
       // Clear any stale session data from local storage
       await supabase.auth.signOut();
@@ -44,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password.html`
+        redirectTo: `${AUTH_REDIRECT_BASE_URL}/reset-password.html`
       });
       if (error) throw error;
       showToast('Password reset email sent. Check your inbox.', 'success');
@@ -62,12 +67,14 @@ document.addEventListener('DOMContentLoaded', () => {
       title.textContent = 'Create Account';
       sub.textContent = 'Sign up to create your digital cards';
       submitBtn.textContent = 'Sign Up';
+      profileTypeGroup.style.display = 'block';
       toggleBtn.innerHTML = 'Sign In';
       toggleBtn.previousSibling.textContent = 'Already have an account? ';
     } else {
       title.textContent = 'Welcome Back';
       sub.textContent = 'Sign in to manage your digital cards';
       submitBtn.textContent = 'Sign In';
+      profileTypeGroup.style.display = 'none';
       toggleBtn.innerHTML = 'Sign Up';
       toggleBtn.previousSibling.textContent = "Don't have an account? ";
     }
@@ -109,17 +116,28 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const profileType = document.querySelector('input[name="profileType"]:checked')?.value || 'personal';
+        if (!['personal', 'business', 'exporter'].includes(profileType)) {
+          throw new Error('Invalid profile type');
+        }
+
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { profile_type: profileType } }
+        });
         if (error) throw error;
 
         if (data.session) {
+          await setProfileType(profileType);
           showToast('Account created and signed in!', 'success');
-          window.location.replace('dashboard.html');
+          window.location.replace(profileType === 'exporter' ? 'exporter-dashboard.html' : 'dashboard.html');
         } else {
           const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
           if (signInError) throw signInError;
+          await setProfileType(profileType);
           showToast('Account created and signed in!', 'success');
-          window.location.replace('dashboard.html');
+          window.location.replace(profileType === 'exporter' ? 'exporter-dashboard.html' : 'dashboard.html');
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
@@ -145,4 +163,3 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
-
