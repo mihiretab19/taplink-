@@ -105,6 +105,23 @@
       <label class="input-label" for="password">Password</label>
       <input type="password" id="password" class="input-field" placeholder="••••••••" minlength="6" required>
     </div>
+    <fieldset id="profileTypeGroup" style="display:none;border:0;padding:0;margin:0">
+      <legend class="input-label" style="margin-bottom:8px">Profile type</legend>
+      <div style="display:grid;gap:8px">
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--clr-text-2)">
+          <input type="radio" name="profileType" value="personal" checked>
+          <span><strong style="color:var(--clr-text)">Personal Digital Business Card</strong><br>Personal profile and contact card</span>
+        </label>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--clr-text-2)">
+          <input type="radio" name="profileType" value="business">
+          <span><strong style="color:var(--clr-text)">Business Profile</strong><br>Organization or business page</span>
+        </label>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--clr-text-2)">
+          <input type="radio" name="profileType" value="exporter">
+          <span><strong style="color:var(--clr-text)">Coffee Exporter Profile</strong><br>Company, coffee catalog, and buyer inquiries</span>
+        </label>
+      </div>
+    </fieldset>
     <div style="text-align:right;margin-top:6px" id="forgotPasswordWrap">
       <a href="#" id="forgotPasswordLink" style="color:var(--clr-primary);font-size:13px">Forgot password?</a>
     </div>

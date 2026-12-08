@@ -2,7 +2,8 @@
 // TAPLINK — DASHBOARD JS (Supabase Integrated)
 // ============================================================
 import { supabase } from './supabase-client.js';
-import { getCards, getCard, deleteCard, getUser, openModal, closeModal, showToast, signOut } from './main.js';
+import { getCards, getCard, deleteCard, getUser, getProfileType, setProfileType, openModal, closeModal, showToast, signOut } from './main.js';
+import { profileUrl } from './config.js';
 
 let pendingDeleteId = null;
 let currentQrCard = null;
@@ -35,6 +36,44 @@ function loadCachedCardList(userId) {
 
 // ── Sign Out ───────────────────────────────────────────────
 document.getElementById('signOutBtn')?.addEventListener('click', () => signOut());
+document.getElementById('saveProfileTypeBtn')?.addEventListener('click', async () => {
+  const select = document.getElementById('profileTypeSelect');
+  const button = document.getElementById('saveProfileTypeBtn');
+  if (!select || !button) return;
+
+  button.disabled = true;
+  try {
+    await setProfileType(select.value);
+    showToast('Profile type saved', 'success');
+    if (select.value === 'exporter') {
+      window.location.replace('exporter-dashboard.html');
+    }
+  } catch (err) {
+    console.error('Failed to save profile type:', err);
+    showToast(err.message || 'Failed to save profile type', 'error');
+  } finally {
+    button.disabled = false;
+  }
+});
+document.getElementById('createCardFab')?.addEventListener('click', () => {
+  window.location.href = 'builder.html';
+});
+document.getElementById('cancelDeleteBtn')?.addEventListener('click', () => closeModal('deleteModal'));
+
+function closeQrModal() {
+  const qrModal = document.getElementById('qrModal');
+  if (!qrModal) return;
+  qrModal.style.setProperty('display', 'none', 'important');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('closeQrBtn')?.addEventListener('click', closeQrModal);
+document.getElementById('qrModal')?.addEventListener('click', event => {
+  if (event.target === event.currentTarget) closeQrModal();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeQrModal();
+});
 
 
 // ── Render Cards ───────────────────────────────────────────
@@ -199,7 +238,7 @@ function attachCardActions() {
   document.querySelectorAll('.share-card-btn').forEach(btn => {
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      const url = `${location.origin}/profile?id=${encodeURIComponent(btn.dataset.id)}`;
+      const url = profileUrl(btn.dataset.id);
       navigator.clipboard.writeText(url).then(() => showToast('Link copied to clipboard!', 'success'));
     });
   });
@@ -236,7 +275,7 @@ async function showQR(id, name) {
   if (!card) return;
 
   currentQrCard = card;
-  const url = `${location.origin}/profile?id=${encodeURIComponent(id)}`;
+  const url = profileUrl(id);
   document.getElementById('qrCardName').textContent = name || 'Card QR Code';
 
   const container = document.getElementById('qrCodeContainer');
@@ -268,12 +307,6 @@ document.getElementById('downloadQrBtn')?.addEventListener('click', () => {
     a.click();
     showToast('QR Code downloaded!', 'success');
   }
-});
-
-document.getElementById('closeQrBtn')?.addEventListener('click', () => {
-  const modal = document.getElementById('qrModal');
-  if (modal) modal.style.display = 'none';
-  document.body.style.overflow = '';
 });
 
 // ── Delete ─────────────────────────────────────────────────
@@ -358,7 +391,18 @@ async function initDashboard() {
   }
 
   const cardsPromise = getCards();
-  await Promise.all([populateUser(), cardsPromise.then(cards => renderCards('', cards))]);
+  const profileTypePromise = getProfileType().then(profileType => {
+    const select = document.getElementById('profileTypeSelect');
+    if (select) select.value = profileType;
+    if (profileType === 'exporter') {
+      window.location.replace('exporter-dashboard.html');
+    }
+  });
+  await Promise.all([
+    populateUser(),
+    profileTypePromise,
+    cardsPromise.then(cards => renderCards('', cards))
+  ]);
   renderSidebarCards(loadedCards);
 }
 

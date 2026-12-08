@@ -11,19 +11,42 @@ function showError(message) {
 }
 
 async function requireRecoverySession() {
-  const { data: { user }, error } = await supabase.auth.getUser();
-  if (!user && !error) {
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const hashError = hashParams.get('error_description') || hashParams.get('error');
+  if (hashError) {
+    showError(hashError.replace(/\+/g, ' '));
+    button.disabled = true;
+    return;
+  }
+
+  const queryParams = new URLSearchParams(window.location.search);
+  const authCode = queryParams.get('code');
+  if (authCode) {
+    const { error } = await supabase.auth.exchangeCodeForSession(authCode);
+    if (error) {
+      showError(error.message || 'This password reset link is invalid or has expired. Request a new reset email.');
+      button.disabled = true;
+      return;
+    }
+  }
+
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
     await new Promise(resolve => {
-      const timeout = setTimeout(resolve, 1500);
-      const { data } = supabase.auth.onAuthStateChange((event, session) => {
-        if (event === 'PASSWORD_RECOVERY' || session?.user) {
+      const { data } = supabase.auth.onAuthStateChange((event, recoveredSession) => {
+        if (event === 'PASSWORD_RECOVERY' || recoveredSession?.user) {
           clearTimeout(timeout);
           data.subscription.unsubscribe();
           resolve();
         }
       });
+      const timeout = setTimeout(() => {
+        data.subscription.unsubscribe();
+        resolve();
+      }, 3000);
     });
   }
+
   const { data: { user: recoveredUser }, error: recoveryError } = await supabase.auth.getUser();
   if (recoveryError || !recoveredUser) {
     showError('This password reset link is invalid or has expired. Request a new reset email.');

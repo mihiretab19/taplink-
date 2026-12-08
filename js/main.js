@@ -233,6 +233,59 @@ export async function getUser() {
 }
 window.getUser = getUser;
 
+export async function getProfileType() {
+  try {
+    const user = await getUser();
+    if (!user) return 'personal';
+
+    const isDemoUser = user.id === 'demo-user' || user.id === '00000000-0000-4000-8000-000000000001';
+    if (isDemoUser) {
+      const saved = localStorage.getItem(`taplink-profile-type-${user.id}`);
+      return ['personal', 'business', 'exporter'].includes(saved) ? saved : 'personal';
+    }
+
+    const { data, error } = await supabase
+      .from('user_profile_settings')
+      .select('profile_type')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (error) throw error;
+    return ['personal', 'business', 'exporter'].includes(data?.profile_type)
+      ? data.profile_type
+      : 'personal';
+  } catch (err) {
+    console.error('Error fetching profile type:', err);
+    return 'personal';
+  }
+}
+window.getProfileType = getProfileType;
+
+export async function setProfileType(profileType) {
+  if (!['personal', 'business', 'exporter'].includes(profileType)) {
+    throw new Error('Invalid profile type');
+  }
+
+  const user = await getUser();
+  if (!user) throw new Error('Not logged in');
+
+  const isDemoUser = user.id === 'demo-user' || user.id === '00000000-0000-4000-8000-000000000001';
+  if (isDemoUser) {
+    localStorage.setItem(`taplink-profile-type-${user.id}`, profileType);
+    return profileType;
+  }
+
+  const { error } = await supabase
+    .from('user_profile_settings')
+    .upsert({
+      user_id: user.id,
+      profile_type: profileType,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+  if (error) throw error;
+  return profileType;
+}
+window.setProfileType = setProfileType;
+
 export async function signOut() {
   await supabase.auth.signOut();
   window.location.href = 'index.html';

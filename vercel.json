@@ -5,7 +5,10 @@
     { "source": "/builder", "destination": "/builder.html" },
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/login", "destination": "/login.html" },
-    { "source": "/admin", "destination": "/admin.html" }
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/exporter", "destination": "/exporter-dashboard.html" },
+    { "source": "/exporter-dashboard", "destination": "/exporter-dashboard.html" },
+    { "source": "/company/:slug", "destination": "/company.html" }
   ],
   "headers": [
     {

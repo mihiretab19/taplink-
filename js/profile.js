@@ -3,6 +3,7 @@
 // Renders card, QR code, vCard download
 // ============================================================
 import { getCard, getCards, saveCard, downloadVCard, showToast, escapeHtml, sanitizeUrl, incrementStat } from './main.js';
+import { profileUrl } from './config.js';
 
 
 const TEMPLATES = [
@@ -111,7 +112,7 @@ function renderProfile(root, card) {
 
   const hasSocials = card.social && Object.values(card.social).some(v => v);
   const hasLinks = card.links && card.links.length > 0;
-  const pageUrl = location.href;
+  let pageUrl = profileUrl(card.id);
 
   root.innerHTML = `
     <div class="profile-page">
@@ -309,6 +310,7 @@ let qrInstance = null;
 
 function openQR(card) {
   if (!card) return;
+  const cardUrl = profileUrl(card.id);
 
   document.getElementById('qrPersonName').textContent = `${card.name || 'Card'}'s QR Code`;
   const container = document.getElementById('qrBoxContainer');
@@ -316,7 +318,7 @@ function openQR(card) {
 
   if (typeof QRCode !== 'undefined') {
     qrInstance = new QRCode(container, {
-      text: location.href,
+      text: cardUrl,
       width: 220,
       height: 220,
       colorDark: '#030d06',
@@ -324,7 +326,7 @@ function openQR(card) {
       correctLevel: QRCode.CorrectLevel.H
     });
   } else {
-    container.innerHTML = `<p style="word-break:break-all;font-size:12px;padding:8px">${location.href}</p>`;
+    container.innerHTML = `<p style="word-break:break-all;font-size:12px;padding:8px">${cardUrl}</p>`;
   }
 
   document.getElementById('qrModal').classList.add('open');
@@ -356,7 +358,9 @@ document.getElementById('closeQrBtn')?.addEventListener('click', closeQR);
 
 // ── Copy link ─────────────────────────────────────────────
 function copyLink() {
-  navigator.clipboard.writeText(location.href)
+  const cardId = new URLSearchParams(window.location.search).get('id');
+  const cardUrl = cardId ? profileUrl(cardId) : window.location.href;
+  navigator.clipboard.writeText(cardUrl)
     .then(() => showToast('Link copied to clipboard!', 'success'))
     .catch(() => {
       const inp = document.getElementById('shareLinkInput');

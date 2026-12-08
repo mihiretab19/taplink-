@@ -129,15 +129,6 @@
 
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.2/dist/umd/supabase.js" integrity="sha384-yifgV8iFWyp5cgu+V1G1rtlEHpEErPlL5fTrkUELIsWq0CIVDON2WP/NlXVJT3vO" crossorigin="anonymous"></script>
   <script type="module" src="js/main.js"></script>
-  <script>
-    const button = document.getElementById('hamburger');
-    const nav = document.getElementById('navLinks');
-    button?.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      button.classList.toggle('open', open);
-      button.setAttribute('aria-expanded', String(open));
-    });
-    addEventListener('scroll', () => document.getElementById('mainNav').classList.toggle('scrolled', scrollY > 24), { passive: true });
-  </script>
+  <script type="module" src="js/landing.js?v=9"></script>
 </body>
 </html>

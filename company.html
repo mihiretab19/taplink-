@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="companyPageTitle">Coffee Exporter — Taplink</title>
+  <meta name="description" id="companyPageDescription" content="Discover coffee products from Ethiopian exporters." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <style>
+    body { background: var(--clr-bg); }
+    .company-shell { min-height:100vh; }
+    .company-nav { height:72px; display:flex; align-items:center; justify-content:space-between; max-width:1180px; margin:auto; padding:0 24px; }
+    .company-nav a { text-decoration:none; }
+    .company-logo-text { font-family:Georgia,serif; font-weight:800; font-size:22px; }
+    .company-header { min-height:430px; background:#172017; color:#fff; position:relative; overflow:hidden; }
+    .company-header-cover { position:absolute; inset:0; background-size:cover; background-position:center; opacity:.35; }
+    .company-header-inner { position:relative; max-width:1180px; margin:auto; min-height:430px; display:flex; align-items:flex-end; padding:64px 24px; gap:24px; }
+    .company-mark { width:112px; height:112px; border-radius:22px; background:#fff; object-fit:cover; border:7px solid rgba(255,255,255,.9); flex-shrink:0; }
+    .company-mark-fallback { display:flex; align-items:center; justify-content:center; font-family:Georgia,serif; font-size:44px; color:#172017; }
+    .company-header-copy h1 { font-family:Georgia,serif; font-size:56px; line-height:.95; letter-spacing:-.04em; margin:12px 0; }
+    .company-location { color:rgba(255,255,255,.72); font-size:14px; }
+    .company-actions { margin-left:auto; display:flex; gap:10px; flex-wrap:wrap; }
+    .company-main { max-width:1180px; margin:auto; padding:56px 24px 90px; }
+    .company-section { margin-top:46px; }
+    .company-section h2 { font-family:Georgia,serif; font-size:38px; letter-spacing:-.03em; margin-bottom:18px; }
+    .company-about { max-width:760px; color:var(--clr-text-2); line-height:1.8; font-size:17px; }
+    .company-details { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:26px; }
+    .company-detail { background:#fff; border:1px solid var(--clr-border); border-radius:16px; padding:18px; }
+    .company-detail span { display:block; color:var(--clr-text-3); font-size:12px; margin-bottom:5px; }
+    .company-detail strong { font-size:14px; }
+    .product-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .product-card { background:#fff; border:1px solid var(--clr-border); border-radius:18px; overflow:hidden; }
+    .product-image { height:220px; background:#e9e5da; display:flex; align-items:center; justify-content:center; color:var(--clr-text-3); }
+    .product-image img { width:100%; height:100%; object-fit:cover; }
+    .product-body { padding:20px; }
+    .product-body h3 { font-family:Georgia,serif; font-size:21px; margin-bottom:8px; }
+    .product-meta { color:var(--clr-text-3); font-size:13px; line-height:1.7; }
+    .inquiry-card { background:#172017; color:#fff; border-radius:22px; padding:32px; display:grid; grid-template-columns:.8fr 1.2fr; gap:32px; }
+    .inquiry-card h2 { font-family:Georgia,serif; font-size:38px; }
+    .inquiry-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .inquiry-grid .full { grid-column:1/-1; }
+    @media (max-width:800px) {
+      .company-header-inner { align-items:flex-start; flex-direction:column; padding:48px 18px; }
+      .company-header-copy h1 { font-size:42px; }
+      .company-actions { margin-left:0; }
+      .company-details, .product-grid { grid-template-columns:1fr; }
+      .inquiry-card { grid-template-columns:1fr; padding:24px 18px; }
+      .inquiry-grid { grid-template-columns:1fr; }
+      .inquiry-grid .full { grid-column:auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="company-shell">
+  <nav class="company-nav">
+    <a href="index.html" class="company-logo-text">Tap<span style="color:var(--clr-primary)">link</span></a>
+    <a href="dashboard.html" class="btn btn-outline btn-sm">For exporters</a>
+  </nav>
+  <header class="company-header" id="companyHeader">
+    <div class="company-header-cover" id="companyCover"></div>
+    <div class="company-header-inner">
+      <div class="company-mark company-mark-fallback" id="companyLogo">C</div>
+      <div class="company-header-copy">
+        <div class="company-location" id="companyLocation">Ethiopia</div>
+        <h1 id="companyName">Coffee Exporter</h1>
+        <div class="company-location" id="companyDescription"></div>
+      </div>
+      <div class="company-actions">
+        <a href="#inquiry" class="btn btn-primary" id="companyQuoteBtn">Request a Quote</a>
+        <a href="mailto:" class="btn btn-outline" id="companyEmailBtn" style="color:#fff!important;border-color:rgba(255,255,255,.3)!important;background:rgba(255,255,255,.08)!important">Email</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="company-main" id="companyMain">
+    <section class="company-section" id="companyAbout">
+      <h2>About the Company</h2>
+      <p class="company-about" id="companyAboutText">Loading company profile...</p>
+      <div class="company-details" id="companyDetails"></div>
+    </section>
+
+    <section class="company-section">
+      <h2>Coffee Catalog</h2>
+      <div class="product-grid" id="companyProducts">
+        <div class="product-card"><div class="product-body">Loading products...</div></div>
+      </div>
+    </section>
+
+    <section class="company-section">
+      <h2>Certifications</h2>
+      <div class="company-details" id="companyCertifications">
+        <div class="company-detail"><strong>Loading certifications...</strong></div>
+      </div>
+    </section>
+
+    <section class="company-section inquiry-card" id="inquiry">
+      <div>
+        <h2>Request a Quote</h2>
+        <p style="color:rgba(255,255,255,.68);line-height:1.7">Share your buying requirements with this exporter.</p>
+      </div>
+      <form id="inquiryForm" class="inquiry-grid">
+        <div><label class="input-label" style="color:#fff" for="inquiryBuyerName">Buyer Name *</label><input class="input-field" id="inquiryBuyerName" required maxlength="120"></div>
+        <div><label class="input-label" style="color:#fff" for="inquiryCompanyName">Company Name</label><input class="input-field" id="inquiryCompanyName" maxlength="120"></div>
+        <div><label class="input-label" style="color:#fff" for="inquiryCountry">Country</label><input class="input-field" id="inquiryCountry" maxlength="100"></div>
+        <div><label class="input-label" style="color:#fff" for="inquiryEmail">Email *</label><input class="input-field" id="inquiryEmail" type="email" required maxlength="254"></div>
+        <div><label class="input-label" style="color:#fff" for="inquiryPhone">Phone</label><input class="input-field" id="inquiryPhone" maxlength="50"></div>
+        <div><label class="input-label" style="color:#fff" for="inquiryProduct">Product Interested In</label><select class="input-field" id="inquiryProduct"><option value="">General inquiry</option></select></div>
+        <div><label class="input-label" style="color:#fff" for="inquiryQuantity">Required Quantity</label><input class="input-field" id="inquiryQuantity" type="number" min="0" step="0.01"></div>
+        <div><label class="input-label" style="color:#fff" for="inquiryUnit">Preferred Unit</label><input class="input-field" id="inquiryUnit" maxlength="30" placeholder="KG or Metric Ton"></div>
+        <div class="full"><label class="input-label" style="color:#fff" for="inquiryDestination">Destination Country</label><input class="input-field" id="inquiryDestination" maxlength="100"></div>
+        <div class="full"><label class="input-label" style="color:#fff" for="inquiryMessage">Additional Message</label><textarea class="input-field" id="inquiryMessage" rows="4" maxlength="3000"></textarea></div>
+        <div class="full"><button class="btn btn-primary" type="submit" id="inquirySubmitBtn">Submit Inquiry</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script type="module" src="js/company.js?v=1"></script>
+</body>
+</html>
