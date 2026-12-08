@@ -13,6 +13,53 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--sp-lg);
     }
+    .exporter-form-grid .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      margin: 0;
+    }
+    .exporter-form-grid .input-label {
+      display: block;
+      color: var(--clr-text);
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .exporter-form-grid .input-field {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 14px;
+      border-radius: 10px;
+    }
+    .exporter-form-grid textarea.input-field {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+    .exporter-form-grid input[type="file"].input-field {
+      padding: 7px;
+      cursor: pointer;
+      color: var(--clr-text-3);
+    }
+    .exporter-form-grid input[type="file"].input-field::file-selector-button {
+      height: 32px;
+      margin-right: 10px;
+      border: 1px solid var(--clr-border-2);
+      border-radius: 8px;
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    .exporter-form-grid input[type="file"].input-field:hover::file-selector-button {
+      border-color: var(--clr-primary);
+      color: var(--clr-primary);
+    }
     .exporter-full-width { grid-column: 1 / -1; }
     .exporter-panel { background: #fff; border: 1px solid var(--clr-border); border-radius: 18px; padding: var(--sp-xl); }
     .exporter-panel[hidden] { display: none; }
@@ -114,12 +161,12 @@
             <div class="input-group"><label class="input-label" for="publicSlug">Public URL Slug *</label><input class="input-field" id="publicSlug" maxlength="100" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="ethiopian-coffee-exporter" required></div>
             <div class="input-group exporter-full-width"><label class="input-label" for="companyDescription">Company Description</label><textarea class="input-field" id="companyDescription" rows="5" maxlength="2000"></textarea></div>
             <div class="input-group">
-              <label class="input-label" for="companyLogo">Company Logo</label>
+              <label class="input-label" for="companyLogoFile">Company Logo</label>
               <input class="input-field" id="companyLogoFile" type="file" accept="image/jpeg,image/png,image/webp">
               <input type="hidden" id="companyLogo">
             </div>
             <div class="input-group">
-              <label class="input-label" for="coverImage">Cover Image</label>
+              <label class="input-label" for="coverImageFile">Cover Image</label>
               <input class="input-field" id="coverImageFile" type="file" accept="image/jpeg,image/png,image/webp">
               <input type="hidden" id="coverImage">
             </div>
