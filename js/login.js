@@ -117,8 +117,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const profileType = document.querySelector('input[name="profileType"]:checked')?.value || 'personal';
-        if (!['personal', 'business', 'exporter'].includes(profileType)) {
-          throw new Error('Invalid profile type');
+        if (profileType !== 'personal') {
+          throw new Error('Business and Coffee Exporter profiles are coming soon.');
         }
 
         const { data, error } = await supabase.auth.signUp({
